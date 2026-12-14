@@ -1,20 +1,20 @@
-import streamlit as st #pour le dashboard
-import requests #pour l'API
-import analysis #pour les calculs dans le dashboard
-import plotly.express as px #pour les graphiques
-from plotly.subplots import make_subplots 
-import plotly.graph_objects as go 
+import streamlit as st  # pour le dashboard
+import requests  # pour l'API
+import analysis  # pour les calculs dans le dashboard
+import plotly.express as px  # pour les graphiques
+from plotly.subplots import make_subplots
+import plotly.graph_objects as go
 
-### CONFIG
+# CONFIG
 st.set_page_config(
     page_title="Getaround",
     page_icon="🚗",
     layout="wide"
 )
-### API
+# API
 API_URL = "https://sandrine-dsfs36-getaround-api.hf.space/predict"
 
-### CHOIX PROPOSES DANS LES LISTES (vus dans les data price)
+# CHOIX PROPOSES DANS LES LISTES (vus dans les data price)
 inconnu = "Non renseigné"
 marques = ['Alfa Romeo', 'Audi', 'BMW', 'Citroën', 'Ferrari', 'Fiat', 'Ford', 'Honda', 'KIA Motors',
            'Lamborghini', 'Lexus', 'Maserati', 'Mazda', 'Mercedes', 'Mini', 'Mitsubishi', 'Nissan',
@@ -25,13 +25,16 @@ couleurs = ['beige', 'black', 'blue', 'brown', 'green', 'grey', 'orange', 'red',
 types_voiture = ['convertible', 'coupe', 'estate', 'hatchback', 'sedan', 'subcompact', 'suv', 'van']
 oui_non = {inconnu: None, "Oui": True, "Non": False}
 
-### CHARGEMENT DES DONNEES (data delays)
+# CHARGEMENT DES DONNEES (data delays)
+
+
 @st.cache_data
 def get_data():
     df = analysis.load_data()
     return analysis.prepare_rentals(df)
 
-### MENU A GAUCHE
+
+# MENU A GAUCHE
 page_prix = "Prédiction de prix"
 page_delais = "Délais entre deux locations"
 page = st.sidebar.radio(
@@ -40,11 +43,10 @@ page = st.sidebar.radio(
     captions=["Pour les utilisateurs", "Pour le product manager"],
 )
 
-### PAGE 1 : API DE PREDICTION (pour les utilisateurs)
+# PAGE 1 : API DE PREDICTION (pour les utilisateurs)
 if page == page_prix:
     st.title("Prédiction de prix de location")
     st.markdown("Vous mettez en location votre voiture ? Cet outil vous permet d'estimer le prix de location par jour.")
-
 
     with st.form("formulaire_prix"):
 
@@ -93,7 +95,7 @@ if page == page_prix:
         }
         inputAPI = {"input": [list(voiture.values())]}
         st.json(inputAPI, expanded=False)
-        
+
         try:
             with st.spinner("Calcul en cours..."):
                 reponse = requests.post(API_URL, json={"input": [list(voiture.values())]}, timeout=60)
@@ -105,7 +107,7 @@ if page == page_prix:
         except Exception as erreur:
             st.error(f"L'API n'a pas répondu ({type(erreur).__name__}). Réessayez dans quelques instants.")
 
-### PAGE 2 : DELAIS (pour le product manager)
+# PAGE 2 : DELAIS (pour le product manager)
 if page == page_delais:
     st.title("Délai minimum entre deux locations")
     st.markdown("Page pour le product manager : choisir le délai minimum à imposer entre deux locations.")
@@ -115,27 +117,27 @@ if page == page_delais:
 
     threshold = st.sidebar.slider("Choix du délai (minutes)", min_value=0, max_value=720, value=0, step=30)
 
-    #Impact d'un délai entre deux locations
+    # Impact d'un délai entre deux locations
     avec_delai = analysis.indicateurs(rentals_with_known_delay, threshold)
 
     with st.container(border=True):
         col1, col2 = st.columns(2)
 
-        #Pour memoire, les chiffres sans délai
+        # Pour memoire, les chiffres sans délai
         with col2.container(border=True, gap="xxsmall"):
             st.markdown("**Situation actuelle (délai=0)**")
             col21, col22 = st.columns(2)
             col21.metric(
                 "Locations avec retard de la précédente",
-                 f"{sans_delai['nb retards']} ({sans_delai['% retards']:.1f} %)"
+                f"{sans_delai['nb retards']} ({sans_delai['% retards']:.1f} %)"
             )
             col22.metric(
-                "Retards problématiques", 
+                "Retards problématiques",
                 f"{sans_delai['nb problematiques']} ({sans_delai['% problematiques']:.1f} %)"
                 )
-            #col22.caption(f"soit {sans_delai['% problematiques sur retards']:.1f} % des retards")
-           
-        #les chiffres avec delai (en fonction du seuil choisi)
+            # col22.caption(f"soit {sans_delai['% problematiques sur retards']:.1f} % des retards")
+
+        # les chiffres avec delai (en fonction du seuil choisi)
         with col1:
             st.subheader("Impact d'un délai entre deux locations")
             st.metric(
@@ -157,10 +159,10 @@ if page == page_delais:
                 delta=f"{avec_delai['% problematiques']-sans_delai['% problematiques']:.1f} points",
                 delta_color="inverse",
             )
-            #col12.caption(f"soit {avec_delai['% problematiques sur retards']:.1f} % des retards")
+            # col12.caption(f"soit {avec_delai['% problematiques sur retards']:.1f} % des retards")
 
         graph = analysis.statut_locations(rentals_with_known_delay, threshold)
-        
+
         fig = px.histogram(
             graph,
             x='time_delta_with_previous_rental_in_minutes',
@@ -176,15 +178,15 @@ if page == page_delais:
         )
         fig.update_traces(xbins=dict(start=-15, end=735, size=30))
         fig.update_layout(
-            bargap=0.1, 
-            xaxis_title="Écart avec la location précédente (min)", 
+            bargap=0.1,
+            xaxis_title="Écart avec la location précédente (min)",
             yaxis_title="Nombre de locations", legend_title_text="",
             height=350,
             margin=dict(t=30, b=10)
             )
         st.plotly_chart(fig, use_container_width=True)
 
-    #choix du délai
+    # choix du délai
     tableau = analysis.tableau_seuils(rentals_with_known_delay)
 
     with st.container(border=True):
@@ -205,7 +207,7 @@ if page == page_delais:
         fig2.update_layout(
             xaxis_title="Délai minimum (min)",
             legend_title_text="",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left"), 
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left"),
             height=350,
             margin=dict(t=30, b=10)
         )
@@ -215,8 +217,8 @@ if page == page_delais:
 
         gain = analysis.gain_par_tranche(tableau)
         col2.dataframe(
-            gain, 
-            hide_index=True, 
+            gain,
+            hide_index=True,
             use_container_width=True,
             height=350,
             column_config={
@@ -227,7 +229,7 @@ if page == page_delais:
                 "taux annulation %": st.column_config.NumberColumn("Annulées %", help="Taux d'annulation des locations restantes après le délai appliqué", format="%.1f", alignment="left"),
             },
             )
-    #Implémentation selon le mode de réservation
+    # Implémentation selon le mode de réservation
 
     with st.container(border=True):
         st.subheader("Implémentation : connect ou mobile ?")
@@ -271,10 +273,8 @@ if page == page_delais:
             },
         )
 
-    
     st.caption(
         f"Calculs faits sur les {len(rentals_with_known_delay)} locations qui suivent une autre location "
         "et dont on connaît l'heure de retour de la location précédente.  \n"
         "Hypothèse : une location bloquée est perdue (elle n'est pas décalée)."
     )
-

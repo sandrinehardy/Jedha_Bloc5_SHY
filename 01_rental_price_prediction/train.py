@@ -1,4 +1,4 @@
-#Entrainement des modeles de prediction du prix de location (Getaround).
+# Entrainement des modeles de prediction du prix de location (Getaround).
 
 import os
 from pathlib import Path
@@ -48,7 +48,7 @@ df_clean = df[
 ].copy()
 
 X = df_clean[num_cols + cat_cols + bool_cols].copy()
-X[bool_cols] = X[bool_cols].astype(float) #pour le SimpleImputer
+X[bool_cols] = X[bool_cols].astype(float)  # pour le SimpleImputer
 y = df_clean[target]
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)

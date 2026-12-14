@@ -2,10 +2,13 @@ import pandas as pd
 
 URL_DATA = "https://full-stack-assets.s3.eu-west-3.amazonaws.com/Deployment/get_around_delay_analysis.xlsx"
 
+
 def load_data():
     return pd.read_excel(URL_DATA)
 
-#on n'utilise que les locations dont le retard de la précédente est connu
+# on n'utilise que les locations dont le retard de la précédente est connu
+
+
 def prepare_rentals(df):
     rentals_with_previous = df[df['previous_ended_rental_id'].notna()].copy()
     rentals_with_previous['previous_ended_rental_id'] = rentals_with_previous['previous_ended_rental_id'].astype(int)
@@ -22,17 +25,23 @@ def prepare_rentals(df):
     rentals_with_known_delay = rentals[rentals['delay_at_checkout_in_minutes_previous'].notna()]
     return rentals_with_known_delay
 
-#définition des retards problèmes et locations non impactées par le seuil
+# définition des retards problèmes et locations non impactées par le seuil
+
+
 def est_en_retard(df):
     return df['delay_at_checkout_in_minutes_previous'] > 0
+
 
 def est_problematique(df):
     return df['delay_at_checkout_in_minutes_previous'] > df['time_delta_with_previous_rental_in_minutes']
 
+
 def apres_seuil(df, threshold):
     return df[df['time_delta_with_previous_rental_in_minutes'] >= threshold]
 
-#indicateurs pour un délai donné : locations bloquées, retards et retards problématiques
+# indicateurs pour un délai donné : locations bloquées, retards et retards problématiques
+
+
 def indicateurs(rentals_with_known_delay, threshold):
     rentals_with_threshold = apres_seuil(rentals_with_known_delay, threshold)
 
@@ -51,7 +60,9 @@ def indicateurs(rentals_with_known_delay, threshold):
         "% problematiques sur retards": probleme.sum() / en_retard.sum() * 100,
     }
 
-#pour le graphique, ajoute le statut de chaque location (problématique ou non, bloquée ou non)
+# pour le graphique, ajoute le statut de chaque location (problématique ou non, bloquée ou non)
+
+
 def statut_locations(rentals_with_known_delay, threshold):
     graph = rentals_with_known_delay.copy()
     graph['bloquee'] = graph['time_delta_with_previous_rental_in_minutes'] < threshold
@@ -60,7 +71,9 @@ def statut_locations(rentals_with_known_delay, threshold):
     graph['statut'] = graph['problematique'].map({True: 'Problématique', False: 'Sans problème'}) + ' ' + graph['bloquee'].map({True: 'bloquée', False: 'non bloquée'})
     return graph
 
-#indicateurs pour chaque seuil pour l'affichage du tableau
+# indicateurs pour chaque seuil pour l'affichage du tableau
+
+
 def tableau_seuils(rentals_with_known_delay):
     lignes = []
 
@@ -85,7 +98,9 @@ def tableau_seuils(rentals_with_known_delay):
     tableau['loc annulees %'] = (tableau['annulees'] / tableau['locations restantes'] * 100).round(1)
     return tableau
 
-#locations perdues et problèmes évités à chaque délai supp. de 30min
+# locations perdues et problèmes évités à chaque délai supp. de 30min
+
+
 def gain_par_tranche(tableau):
     gain = pd.DataFrame({
         'de': (tableau['threshold'] - 30).clip(lower=0),
@@ -99,7 +114,9 @@ def gain_par_tranche(tableau):
     gain[col_entieres] = gain[col_entieres].astype(int)
     return gain
 
-#impact du mode de checkin
+# impact du mode de checkin
+
+
 def repartition_checkin(rentals_with_known_delay):
     en_retard = est_en_retard(rentals_with_known_delay)
     probleme = est_problematique(rentals_with_known_delay)
@@ -115,7 +132,9 @@ def repartition_checkin(rentals_with_known_delay):
     comptage['libelle'] = comptage['checkin_type'] + '<br>(' + totaux.astype(str) + ' locations)'
     return comptage
 
-#impact du délai par type de checkin
+# impact du délai par type de checkin
+
+
 def effet_seuils_par_checkin(rentals_with_known_delay, seuils=(30, 60, 90)):
     resultats = []
     for type_checkin, groupe in rentals_with_known_delay.groupby('checkin_type'):
