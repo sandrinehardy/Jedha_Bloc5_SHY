@@ -91,7 +91,9 @@ if page == page_prix:
             "has_speed_regulator": oui_non[has_speed_regulator],
             "winter_tires": oui_non[winter_tires],
         }
-        st.json(voiture, expanded=False)
+        inputAPI = {"input": [list(voiture.values())]}
+        st.json(inputAPI, expanded=False)
+        
         try:
             with st.spinner("Calcul en cours..."):
                 reponse = requests.post(API_URL, json={"input": [list(voiture.values())]}, timeout=60)
