@@ -1,8 +1,9 @@
 import pandas as pd
 
+URL_DATA = "https://full-stack-assets.s3.eu-west-3.amazonaws.com/Deployment/get_around_delay_analysis.xlsx"
 
 def load_data():
-    return pd.read_excel("../data/get_around_delay_analysis.xlsx")
+    return pd.read_excel(URL_DATA)
 
 
 def prepare_rentals(df):
