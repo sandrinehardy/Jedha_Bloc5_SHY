@@ -8,9 +8,9 @@ app_port: 7860
 pinned: false
 ---
 
-# Getaround : dashboard sur le délai minimum entre deux locations
+# Getaround : dashboard
 
-Tableau de bord Streamlit qui aide à choisir un délai minimum entre deux locations (seuil et périmètre : toutes les voitures ou Getaround Connect seulement).
+Tableau de bord Streamlit qui permet de prédire un prix de location et aide à choisir un délai minimum entre deux locations (seuil et périmètre : toutes les voitures ou Getaround Connect seulement).
 
 ## Lancer en local
 

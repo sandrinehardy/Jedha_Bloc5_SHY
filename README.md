@@ -1,4 +1,4 @@
-# Bloc 5 - Projet Getaround 🚘
+# Bloc 5 - Projet Getaround 🚗
 
 Projet de deploiement autour de Getaround, en deux parties :
 - **prediction du prix de location** d'une voiture, avec un modele de machine learning expose par une API ;
@@ -10,7 +10,16 @@ Projet de deploiement autour de Getaround, en deux parties :
 - API de prediction de prix : https://sandrine-dsfs36-getaround-api.hf.space (documentation : `/docs`)
 - Serveur MLflow (suivi des modeles) : https://sandrine-dsfs36-getaround-mlflow.hf.space
 
-## Structure du depot
+## Architecture
+
+![Architecture du projet : données, machine learning, applications et utilisateurs](docs/architecture.png)
+
+- **Données** : les fichiers Excel (retards) et CSV (prix) sont stockés sur le S3 de Jedha.
+- **Machine Learning** : `train.py` entraîne les modèles en local et les enregistre dans MLflow (artefacts sur S3, registre sur Neon DB). Le modèle « production » est ensuite chargé par l'API.
+- **Applications** : l'API de prix (FastAPI) et le dashboard (Streamlit) sont déployés sur Hugging Face. Le dashboard envoie les données de la voiture à l'API et affiche le prix suggéré ; il lit directement les données de retards pour aider au choix du délai.
+- **Utilisateurs** : le loueur de voiture obtient un prix suggéré, le product manager choisit le délai minimum entre deux locations.
+
+## Structure du repo
 
 ```
 repo_bloc5/
@@ -35,8 +44,7 @@ repo_bloc5/
 
 ## Données
 
-Les 2 fichier de données ne sont pas inclus dans ce repo.
-Pour les récupérer, télécharger les deux fichiers suivants et les placer chacun dans le dossier `data/` indiqué :
+Pour récupérer les données, télécharger les fichiers suivants et les placer chacun dans le dossier `data/` indiqué :
 
 - Prix de location : https://full-stack-assets.s3.eu-west-3.amazonaws.com/Deployment/get_around_pricing_project.csv
   -> `01_rental_price_prediction/data/`
