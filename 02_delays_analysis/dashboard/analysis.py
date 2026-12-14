@@ -13,7 +13,10 @@ def prepare_rentals(df):
     rentals_with_previous = df[df['previous_ended_rental_id'].notna()].copy()
     rentals_with_previous['previous_ended_rental_id'] = rentals_with_previous['previous_ended_rental_id'].astype(int)
 
-    rentals = rentals_with_previous.merge(df, how='left', left_on='previous_ended_rental_id', right_on='rental_id', suffixes=('', '_previous'))
+    rentals = rentals_with_previous.merge(
+        df, how='left',
+        left_on='previous_ended_rental_id', right_on='rental_id',
+        suffixes=('', '_previous'))
     rentals = rentals.drop(columns=[
         'delay_at_checkout_in_minutes',
         'previous_ended_rental_id_previous',
@@ -68,7 +71,10 @@ def statut_locations(rentals_with_known_delay, threshold):
     graph['bloquee'] = graph['time_delta_with_previous_rental_in_minutes'] < threshold
     graph['problematique'] = est_problematique(graph)
 
-    graph['statut'] = graph['problematique'].map({True: 'Problématique', False: 'Sans problème'}) + ' ' + graph['bloquee'].map({True: 'bloquée', False: 'non bloquée'})
+    graph['statut'] = (
+        graph['problematique'].map({True: 'Problématique', False: 'Sans problème'})
+        + ' '
+        + graph['bloquee'].map({True: 'bloquée', False: 'non bloquée'}))
     return graph
 
 # indicateurs pour chaque seuil pour l'affichage du tableau

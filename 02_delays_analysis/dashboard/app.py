@@ -154,7 +154,7 @@ if page == page_delais:
                 delta_arrow="off",
             )
             col12.metric(
-                                "Retards problématiques",
+                "Retards problématiques",
                 f"{avec_delai['nb problematiques']} ({avec_delai['% problematiques']:.1f} %)",
                 delta=f"{avec_delai['% problematiques']-sans_delai['% problematiques']:.1f} points",
                 delta_color="inverse",
@@ -173,7 +173,9 @@ if page == page_delais:
                 'Sans problème bloquée': '#FDBA74',
                 'Problématique bloquée': '#EA580C',
             },
-            category_orders={'statut': ['Sans problème non bloquée', 'Sans problème bloquée', 'Problématique non bloquée', 'Problématique bloquée']},
+            category_orders={'statut': [
+                'Sans problème non bloquée', 'Sans problème bloquée',
+                'Problématique non bloquée', 'Problématique bloquée']},
             title="Nombre de locations en fonction de l'écart avec la location précédente",
         )
         fig.update_traces(xbins=dict(start=-15, end=735, size=30))
@@ -211,8 +213,16 @@ if page == page_delais:
             height=350,
             margin=dict(t=30, b=10)
         )
-        fig2.update_yaxes(title_text="Locations bloquées", title_font=dict(color="darkorange"), secondary_y=False)
-        fig2.update_yaxes(title_text="Cas problématiques restants", title_font=dict(color="royalblue"), secondary_y=True)
+        fig2.update_yaxes(
+            title_text="Locations bloquées",
+            title_font=dict(color="darkorange"),
+            secondary_y=False
+        )
+        fig2.update_yaxes(
+            title_text="Cas problématiques restants",
+            title_font=dict(color="royalblue"),
+            secondary_y=True
+        )
         col1.plotly_chart(fig2, use_container_width=True)
 
         gain = analysis.gain_par_tranche(tableau)
@@ -224,9 +234,18 @@ if page == page_delais:
             column_config={
                 "de": st.column_config.NumberColumn("de", alignment="left"),
                 "a": st.column_config.NumberColumn("à", alignment="left"),
-                "locations bloquees en plus": st.column_config.NumberColumn("Bloquées +", help="Locations bloquées en plus sur cette tranche", alignment="left"),
-                "problemes evites en plus": st.column_config.NumberColumn("Évités +", help="Problèmes évités en plus sur cette tranche", alignment="left"),
-                "taux annulation %": st.column_config.NumberColumn("Annulées %", help="Taux d'annulation des locations restantes après le délai appliqué", format="%.1f", alignment="left"),
+                "locations bloquees en plus": st.column_config.NumberColumn(
+                    "Bloquées +",
+                    help="Locations bloquées en plus sur cette tranche",
+                    alignment="left"),
+                "problemes evites en plus": st.column_config.NumberColumn(
+                    "Évités +",
+                    help="Problèmes évités en plus sur cette tranche",
+                    alignment="left"),
+                "taux annulation %": st.column_config.NumberColumn(
+                    "Annulées %",
+                    help="Taux d'annulation des locations restantes après le délai appliqué",
+                    format="%.1f", alignment="left"),
             },
             )
     # Implémentation selon le mode de réservation
@@ -265,11 +284,29 @@ if page == page_delais:
             column_config={
                 "seuil": st.column_config.NumberColumn("Délai (min)", alignment="left"),
                 "checkin_type": st.column_config.TextColumn("Check-in", alignment="left"),
-                "bloquees": st.column_config.NumberColumn("Bloquées", help="Locations bloquées par le délai", alignment="left"),
-                "% bloquees": st.column_config.NumberColumn("Bloquées (%)", help="Part des locations bloquées", format="%.1f", alignment="left"),
-                "resolus": st.column_config.NumberColumn("Pb. évités", help="Retards problématiques évités grâce au délai", alignment="left"),
-                "% resolus": st.column_config.NumberColumn("Évités (%)", help="Part des retards problématiques évités", format="%d", alignment="left"),
-                "bloquees pour 1 resolu": st.column_config.NumberColumn("Ratio bloquées / pb. évité", help="Nombre de locations bloquées par problème évité", format="%.1f", alignment="left"),
+                "bloquees": st.column_config.NumberColumn(
+                    "Bloquées",
+                    help="Locations bloquées par le délai",
+                    alignment="left"),
+                "% bloquees": st.column_config.NumberColumn(
+                    "Bloquées (%)",
+                    help="Part des locations bloquées",
+                    format="%.1f",
+                    alignment="left"),
+                "resolus": st.column_config.NumberColumn(
+                    "Pb. évités",
+                    help="Retards problématiques évités grâce au délai",
+                    alignment="left"),
+                "% resolus": st.column_config.NumberColumn(
+                    "Évités (%)",
+                    help="Part des retards problématiques évités",
+                    format="%d",
+                    alignment="left"),
+                "bloquees pour 1 resolu": st.column_config.NumberColumn(
+                    "Ratio bloquées / pb. évité",
+                    help="Nombre de locations bloquées par problème évité",
+                    format="%.1f",
+                    alignment="left"),
             },
         )
 
