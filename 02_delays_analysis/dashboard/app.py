@@ -108,46 +108,50 @@ if page == page_delais:
     st.title("Délai minimum entre deux locations")
     st.markdown("Page pour le product manager : choisir le délai minimum à imposer entre deux locations.")
 
-
     rentals_with_known_delay = get_data()
     sans_delai = analysis.indicateurs(rentals_with_known_delay, 0)
 
-    with st.container(border=True):
-        st.subheader("Situation actuelle")
-        col1, col2 = st.columns(2)
-        col1.metric("Retard de la location précédente", f"{sans_delai['% retards']:.1f} %")
-        col2.metric("Retards problématiques", f"{sans_delai['% problematiques']:.1f} %")
-        col2.caption(f"soit {sans_delai['% problematiques sur retards']:.1f} % des retards")
+    threshold = st.sidebar.slider("Choix du délai (minutes)", min_value=0, max_value=720, value=0, step=30)
+
+    avec_delai = analysis.indicateurs(rentals_with_known_delay, threshold)
 
     with st.container(border=True):
-        st.subheader("Avec un délai minimum")
         col1, col2 = st.columns(2)
 
-        with col2.container(border=True):
-            threshold = st.slider("Choix du délai (minutes)", min_value=0, max_value=720, value=120, step=30)
-
-        avec_delai = analysis.indicateurs(rentals_with_known_delay, threshold)
-
-        col1.metric(
-            "Locations bloquées (donc manque à gagner)",
-            f"{avec_delai['locations bloquées']} ({avec_delai['% locations bloquées']:.1f} %)"
+        #Pour memoire, les chiffres sans délai
+        with col2.container(border=True, gap="xxsmall"):
+            st.markdown("**Situation actuelle (délai=0)**")
+            col21, col22 = st.columns(2)
+            col21.metric(
+                "Locations avec retard de la précédente",
+                 f"{sans_delai['nb retards']} ({sans_delai['% retards']:.1f} %)"
             )
+            col22.metric(
+                "Retards problématiques", 
+                f"{sans_delai['nb problematiques']} ({sans_delai['% problematiques']:.1f} %)"
+                )
+            #col22.caption(f"soit {sans_delai['% problematiques sur retards']:.1f} % des retards")
+           
+        #les chiffres avec delai (en fonction du seuil choisi)
+        with col1:
+            st.subheader("Avec un délai minimum")
+            st.metric(
+                "Locations bloquées (donc manque à gagner)",
+                f"{avec_delai['locations bloquees']} ({avec_delai['% locations bloquees']:+.1f} %)"
+                )
 
-        
-        col1, col2 = st.columns(2)
-        col1.metric(
-            "Retard de la location précédente",
-            f"{avec_delai['% retards']:.1f} %",
-            delta=f"{avec_delai['% retards'] - sans_delai['% retards']:.1f} points",
-            delta_color="inverse",
-        )
-        col2.metric(
-            "Retards problématiques",
-            f"{avec_delai['% problematiques']:.1f} %",
-            delta=f"{avec_delai['% problematiques'] - sans_delai['% problematiques']:.1f} points",
-            delta_color="inverse",
-        )
-        col2.caption(f"soit {avec_delai['% problematiques sur retards']:.1f} % des retards")
+            col11, col12 = st.columns(2)
+            col11.metric(
+                "Locations avec retard de la précedente",
+                f"{avec_delai['nb retards']} ({avec_delai['% retards']:.1f} %)",
+            )
+            col12.metric(
+                                "Retards problématiques",
+                f"{avec_delai['nb problematiques']} ({avec_delai['% problematiques']:.1f} %)",
+                delta=f"{avec_delai['% problematiques']-sans_delai['% problematiques']:.1f} points",
+                delta_color="inverse",
+            )
+            #col12.caption(f"soit {avec_delai['% problematiques sur retards']:.1f} % des retards")
 
         
         graph = analysis.statut_locations(rentals_with_known_delay, threshold)
@@ -184,16 +188,22 @@ if page == page_delais:
 
         fig2 = make_subplots(specs=[[{"secondary_y": True}]])
         fig2.add_trace(
-            go.Scatter(x=tableau['threshold'], y=tableau['locations bloquées'],
+            go.Scatter(x=tableau['threshold'], y=tableau['locations bloquees'],
                        name="Locations bloquées", mode="lines+markers", line=dict(color="darkorange")),
             secondary_y=False,
         )
         fig2.add_trace(
-            go.Scatter(x=tableau['threshold'], y=tableau['problématiques'],
+            go.Scatter(x=tableau['threshold'], y=tableau['problematiques'],
                        name="Cas problématiques restants", mode="lines+markers", line=dict(color="royalblue")),
             secondary_y=True,
         )
-        fig2.update_layout(xaxis_title="Délai minimum (min)", legend_title_text="", height=350, margin=dict(t=30, b=10))
+        fig2.update_layout(
+            xaxis_title="Délai minimum (min)",
+            legend_title_text="",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left"), 
+            height=350,
+            margin=dict(t=30, b=10)
+        )
         fig2.update_yaxes(title_text="Locations bloquées", title_font=dict(color="darkorange"), secondary_y=False)
         fig2.update_yaxes(title_text="Cas problématiques restants", title_font=dict(color="royalblue"), secondary_y=True)
         col1.plotly_chart(fig2, use_container_width=True)
@@ -206,9 +216,10 @@ if page == page_delais:
             height=350,
             column_config={
                 "de": st.column_config.NumberColumn("de", alignment="left"),
-                "à": st.column_config.NumberColumn("à", alignment="left"),
-                "locations bloquées en plus": st.column_config.NumberColumn("Bloquées +", help="Locations bloquées en plus sur cette tranche", alignment="left"),
-                "problèmes évités en plus": st.column_config.NumberColumn("Évités +", help="Problèmes évités en plus sur cette tranche", alignment="left"),
+                "a": st.column_config.NumberColumn("à", alignment="left"),
+                "locations bloquees en plus": st.column_config.NumberColumn("Bloquées +", help="Locations bloquées en plus sur cette tranche", alignment="left"),
+                "problemes evites en plus": st.column_config.NumberColumn("Évités +", help="Problèmes évités en plus sur cette tranche", alignment="left"),
+                "taux annulation %": st.column_config.NumberColumn("Annulées %", help="Taux d'annulation des locations restantes après le délai appliqué", format="%.1f", alignment="left"),
             },
             )
 
@@ -216,6 +227,6 @@ if page == page_delais:
     
     st.caption(
         f"Calculs faits sur les {len(rentals_with_known_delay)} locations qui suivent une autre location "
-        "de moins de 12 h et dont on connaît l'heure de retour de la location précédente.  \n"
+        "et dont on connaît l'heure de retour de la location précédente.  \n"
         "Hypothèse : une location bloquée est perdue (elle n'est pas décalée)."
     )

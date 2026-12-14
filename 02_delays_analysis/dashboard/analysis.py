@@ -32,9 +32,11 @@ def indicateurs(rentals_with_known_delay, threshold):
     locations_bloquees = len(rentals_with_known_delay) - len(rentals_with_threshold)
 
     return {
-        "locations bloquées": locations_bloquees,
-        "% locations bloquées": locations_bloquees / len(rentals_with_known_delay) * 100,
+        "locations bloquees": locations_bloquees,
+        "% locations bloquees": locations_bloquees / len(rentals_with_known_delay) * 100,
+        "nb retards": int(en_retard.sum()),
         "% retards": en_retard.mean() * 100,
+        "nb problematiques": int(probleme.sum()),
         "% problematiques": probleme.mean() * 100,
         "% problematiques sur retards": probleme.sum() / en_retard.sum() * 100,
     }
@@ -55,26 +57,32 @@ def tableau_seuils(rentals_with_known_delay):
 
         en_retard = rentals_with_threshold['delay_at_checkout_in_minutes_previous'] > 0
         probleme = rentals_with_threshold['delay_at_checkout_in_minutes_previous'] > rentals_with_threshold['time_delta_with_previous_rental_in_minutes']
+        annulation = rentals_with_threshold['state'] == 'canceled'
 
         lignes.append({
             'threshold': threshold,
             'locations restantes': len(rentals_with_threshold),
-            'locations bloquées': len(rentals_with_known_delay) - len(rentals_with_threshold),
+            'locations bloquees': len(rentals_with_known_delay) - len(rentals_with_threshold),
             'retards': en_retard.sum(),
-            'problématiques': probleme.sum(),
+            'problematiques': probleme.sum(),
+            'annulees': annulation.sum(),
         })
 
     tableau = pd.DataFrame(lignes)
-    tableau['problématiques empêchées'] = tableau['problématiques'].iloc[0] - tableau['problématiques']
+    tableau['problematiques empechees'] = tableau['problematiques'].iloc[0] - tableau['problematiques']
+    tableau['loc annulees %'] = (tableau['annulees'] / tableau['locations restantes'] * 100).round(1)
     return tableau
 
 
 def gain_par_tranche(tableau):
     gain = pd.DataFrame({
-        'de': tableau['threshold'] - 30,
-        'à': tableau['threshold'],
-        'locations bloquées en plus': tableau['locations bloquées'].diff(),
-        'problèmes évités en plus': tableau['problématiques empêchées'].diff(),
+        'de': (tableau['threshold'] - 30).clip(lower=0),
+        'a': tableau['threshold'],
+        'locations bloquees en plus': tableau['locations bloquees'].diff(),
+        'problemes evites en plus': tableau['problematiques empechees'].diff(),
+        'taux annulation %': tableau['loc annulees %'],
     })
-    gain = gain.dropna().astype(int)
+    gain = gain.fillna(0)
+    col_entieres = ['de', 'a', 'locations bloquees en plus', 'problemes evites en plus']
+    gain[col_entieres] = gain[col_entieres].astype(int)
     return gain
