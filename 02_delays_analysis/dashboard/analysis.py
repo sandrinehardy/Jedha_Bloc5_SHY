@@ -116,7 +116,7 @@ def repartition_checkin(rentals_with_known_delay):
     return comptage
 
 #impact du délai par type de checkin
-def effet_seuils_par_checkin(rentals_with_known_delay, seuils=(30, 60)):
+def effet_seuils_par_checkin(rentals_with_known_delay, seuils=(30, 60, 90)):
     resultats = []
     for type_checkin, groupe in rentals_with_known_delay.groupby('checkin_type'):
         probleme_total = est_problematique(groupe).sum()

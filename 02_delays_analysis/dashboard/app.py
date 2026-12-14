@@ -117,7 +117,6 @@ if page == page_delais:
     avec_delai = analysis.indicateurs(rentals_with_known_delay, threshold)
 
     with st.container(border=True):
-        st.subheader("Mise en place d'un délai entre locations")
         col1, col2 = st.columns(2)
 
         #Pour memoire, les chiffres sans délai
@@ -136,7 +135,7 @@ if page == page_delais:
            
         #les chiffres avec delai (en fonction du seuil choisi)
         with col1:
-            st.subheader("Impact du délai selon sa durée")
+            st.subheader("Impact d'un délai entre deux locations")
             st.metric(
                 "Locations bloquées (donc manque à gagner)",
                 f"{avec_delai['locations bloquees']} ({avec_delai['% locations bloquees']:+.1f} %)"
@@ -264,9 +263,9 @@ if page == page_delais:
                 "checkin_type": st.column_config.TextColumn("Check-in", alignment="left"),
                 "bloquees": st.column_config.NumberColumn("Bloquées", help="Locations bloquées par le délai", alignment="left"),
                 "% bloquees": st.column_config.NumberColumn("Bloquées (%)", help="Part des locations bloquées", format="%.1f", alignment="left"),
-                "resolus": st.column_config.NumberColumn("Problèmes évités", help="Retards problématiques évités grâce au délai", alignment="left"),
+                "resolus": st.column_config.NumberColumn("Pb. évités", help="Retards problématiques évités grâce au délai", alignment="left"),
                 "% resolus": st.column_config.NumberColumn("Évités (%)", help="Part des retards problématiques évités", format="%d", alignment="left"),
-                "bloquees pour 1 resolu": st.column_config.NumberColumn("Ratio bloquées / problème évité", help="Nombre de locations bloquées par problème évité", format="%.1f", alignment="right"),
+                "bloquees pour 1 resolu": st.column_config.NumberColumn("Ratio bloquées / pb. évité", help="Nombre de locations bloquées par problème évité", format="%.1f", alignment="left"),
             },
         )
 
