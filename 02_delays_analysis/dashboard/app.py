@@ -113,9 +113,11 @@ if page == page_delais:
 
     threshold = st.sidebar.slider("Choix du délai (minutes)", min_value=0, max_value=720, value=0, step=30)
 
+    #Impact d'un délai entre deux locations
     avec_delai = analysis.indicateurs(rentals_with_known_delay, threshold)
 
     with st.container(border=True):
+        st.subheader("Mise en place d'un délai entre locations")
         col1, col2 = st.columns(2)
 
         #Pour memoire, les chiffres sans délai
@@ -134,7 +136,7 @@ if page == page_delais:
            
         #les chiffres avec delai (en fonction du seuil choisi)
         with col1:
-            st.subheader("Avec un délai minimum")
+            st.subheader("Impact du délai selon sa durée")
             st.metric(
                 "Locations bloquées (donc manque à gagner)",
                 f"{avec_delai['locations bloquees']} ({avec_delai['% locations bloquees']:+.1f} %)"
@@ -144,6 +146,9 @@ if page == page_delais:
             col11.metric(
                 "Locations avec retard de la précedente",
                 f"{avec_delai['nb retards']} ({avec_delai['% retards']:.1f} %)",
+                delta=f"{avec_delai['% retards']-sans_delai['% retards']:+.1f} points",
+                delta_color="off",
+                delta_arrow="off",
             )
             col12.metric(
                                 "Retards problématiques",
@@ -153,9 +158,8 @@ if page == page_delais:
             )
             #col12.caption(f"soit {avec_delai['% problematiques sur retards']:.1f} % des retards")
 
-        
         graph = analysis.statut_locations(rentals_with_known_delay, threshold)
-
+        
         fig = px.histogram(
             graph,
             x='time_delta_with_previous_rental_in_minutes',
@@ -179,11 +183,11 @@ if page == page_delais:
             )
         st.plotly_chart(fig, use_container_width=True)
 
-
+    #choix du délai
     tableau = analysis.tableau_seuils(rentals_with_known_delay)
 
     with st.container(border=True):
-        st.subheader("Effet du délai")
+        st.subheader("Choix de la durée mini entre deux locations")
         col1, col2 = st.columns([2, 1])
 
         fig2 = make_subplots(specs=[[{"secondary_y": True}]])
@@ -222,11 +226,54 @@ if page == page_delais:
                 "taux annulation %": st.column_config.NumberColumn("Annulées %", help="Taux d'annulation des locations restantes après le délai appliqué", format="%.1f", alignment="left"),
             },
             )
+    #Implémentation selon le mode de réservation
 
-        
+    with st.container(border=True):
+        st.subheader("Implémentation : connect ou mobile ?")
+        col1, col2 = st.columns([2, 3])
+
+        # Répartition des locations par type de check-in
+        comptage = analysis.repartition_checkin(rentals_with_known_delay)
+        ordre = ["À l'heure ou en avance", "En retard sans problème", "En retard et problématique"]
+
+        fig3 = px.bar(
+            comptage,
+            x='libelle',
+            y='part (%)',
+            color='statut',
+            custom_data=['nombre'],
+            color_discrete_map={ordre[0]: '#8A99A3', ordre[1]: '#F4B183', ordre[2]: '#E06A2B'},
+            category_orders={'statut': ordre, 'libelle': sorted(comptage['libelle'].unique())},
+            title="Répartition des locations par type de check-in",
+        )
+        fig3.update_traces(texttemplate='%{customdata[0]} (%{y:.1f} %)', textposition='inside')
+        fig3.update_layout(
+            barmode='stack', bargap=0.5, xaxis_title="", yaxis_title="Part des locations (%)", yaxis_range=[0, 100],
+            legend_title_text="", legend=dict(orientation='h', yanchor='bottom', y=1.0, xanchor='left', x=0),
+            height=380, margin=dict(t=90, b=10),
+        )
+        col1.plotly_chart(fig3, use_container_width=True)
+
+        # choix du mode d'implémentation : loc bloquees vs pb resolus
+        col2.dataframe(
+            analysis.effet_seuils_par_checkin(rentals_with_known_delay),
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "seuil": st.column_config.NumberColumn("Délai (min)", alignment="left"),
+                "checkin_type": st.column_config.TextColumn("Check-in", alignment="left"),
+                "bloquees": st.column_config.NumberColumn("Bloquées", help="Locations bloquées par le délai", alignment="left"),
+                "% bloquees": st.column_config.NumberColumn("Bloquées (%)", help="Part des locations bloquées", format="%.1f", alignment="left"),
+                "resolus": st.column_config.NumberColumn("Problèmes évités", help="Retards problématiques évités grâce au délai", alignment="left"),
+                "% resolus": st.column_config.NumberColumn("Évités (%)", help="Part des retards problématiques évités", format="%d", alignment="left"),
+                "bloquees pour 1 resolu": st.column_config.NumberColumn("Ratio bloquées / problème évité", help="Nombre de locations bloquées par problème évité", format="%.1f", alignment="right"),
+            },
+        )
+
     
     st.caption(
         f"Calculs faits sur les {len(rentals_with_known_delay)} locations qui suivent une autre location "
         "et dont on connaît l'heure de retour de la location précédente.  \n"
         "Hypothèse : une location bloquée est perdue (elle n'est pas décalée)."
     )
+
