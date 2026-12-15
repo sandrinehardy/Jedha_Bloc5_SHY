@@ -9,6 +9,7 @@ Projet de deploiement autour de Getaround, en deux parties :
 - Dashboard (prediction de prix et delais entre deux locations) : https://sandrine-dsfs36-getaround-dashboard.hf.space
 - API de prediction de prix : https://sandrine-dsfs36-getaround-api.hf.space (documentation : `/docs`)
 - Serveur MLflow (suivi des modeles) : https://sandrine-dsfs36-getaround-mlflow.hf.space
+- Vidéo de démo : https://drive.google.com/file/d/1ZP_90Ok3frzJRvKzFHIMZupo0dlvPaqh/view?usp=sharing
 
 ## Architecture
 
