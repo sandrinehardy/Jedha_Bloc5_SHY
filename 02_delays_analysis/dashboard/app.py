@@ -125,7 +125,7 @@ if page == page_delais:
 
         # Pour memoire, les chiffres sans délai
         with col2.container(border=True, gap="xxsmall"):
-            g, c, d = st.columns ([1, 3, 1])
+            g, c, d = st.columns([1, 3, 1])
             with c:
                 st.image("image_delay.png", width=400)
             st.markdown("**Situation actuelle (délai=0)**")
