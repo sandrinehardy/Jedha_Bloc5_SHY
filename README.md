@@ -25,29 +25,33 @@ Projet de deploiement autour de Getaround, en deux parties :
 ```
 repo_bloc5/
 ├── 01_rental_price_prediction/   prediction du prix de location
-│   ├── data/                     donnees sur les prix
+│   ├── data/                     donnees sur les prix (en local, non versionne)
 │   ├── sandbox.ipynb             EDA et premiers essais de modeles
 │   ├── train.py                  entrainement des modeles et enregistrement dans MLflow
 │   └── api/                      API FastAPI, deployee sur Hugging Face
 │       ├── app.py                code de l'API (endpoint /predict)
 │       ├── Dockerfile            image Docker de l'API
+│       ├── requirements.txt      bibliotheques de l'API
 │       └── test.json             exemple de donnees pour tester l'API
 ├── 02_delays_analysis/           analyse des retards
-│   ├── data/                     donnees des retards
 │   ├── eda_and_tests.ipynb       EDA des retards et choix du delai minimum
-│   └── dashboard/                dashboard Streamlit
+│   └── dashboard/                dashboard Streamlit, deploye sur Hugging Face
 │       ├── app.py                pages du dashboard (prediction de prix et delais)
 │       ├── analysis.py           calculs utilises par le dashboard
-│       └── Dockerfile            image Docker du dashboard
-└── mlflow_space/                 serveur MLflow deploye sur Hugging Face
-    └── Dockerfile                image Docker du serveur MLflow
+│       ├── image_delay.png       schema de la page delai
+│       ├── Dockerfile            image Docker du dashboard
+│       └── requirements.txt      bibliotheques du dashboard
+├── mlflow_space/                 serveur MLflow deploye sur Hugging Face
+│   ├── Dockerfile                image Docker du serveur MLflow
+│   └── requirements.txt          bibliotheques du serveur MLflow
+└── docs/
+    ├── architecture.png          schema d'architecture du projet
+    └── presentation.pdf   presentation du projet (PDF)
 ```
 
 ## Données
 
-Pour récupérer les données, télécharger les fichiers suivants et les placer chacun dans le dossier `data/` indiqué :
-
-- Prix de location : https://full-stack-assets.s3.eu-west-3.amazonaws.com/Deployment/get_around_pricing_project.csv
-  -> `01_rental_price_prediction/data/`
-- Analyse des retards : https://full-stack-assets.s3.eu-west-3.amazonaws.com/Deployment/get_around_delay_analysis.xlsx
-  -> `02_delays_analysis/data/`
+- **Retards** : lues directement sur le S3 de Jedha par le dashboard :
+  https://full-stack-assets.s3.eu-west-3.amazonaws.com/Deployment/get_around_delay_analysis.xlsx
+- **Prix de location** : pour entraîner le modèle en local (`train.py`), télécharger le fichier CSV sur le S3 de Jedha et le placer dans `01_rental_price_prediction/data/` :
+  https://full-stack-assets.s3.eu-west-3.amazonaws.com/Deployment/get_around_pricing_project.csv
